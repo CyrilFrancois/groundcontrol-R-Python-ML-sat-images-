@@ -1,0 +1,201 @@
+
+	This is the read me of the scripts to use XGBoost with R and Python
+	from a .TIF file and a .SHP to get another .TIF file with the classification.
+	
+		### SUMMARY ###
+		#
+		# 1. Executing a first example
+		## 1.1 Using the 'main.py' as R script launcher
+		## 1.2 Using directly 'classifyXGBoost.R' in command line
+		## 1.3 Details of the example
+		#
+		# 2. How to create proper inputs
+		## 2.1 'rgb'
+		## 2.2 'lab'
+		#
+		# 3. Install the work environment
+		## 3.1 Installing Python on Ubuntu
+		## 3.2 Installing R on Ubuntu
+		## 3.3 Installing R libraries on Ubuntu
+		#
+		# 4. Useful links
+		#
+	
+	
+	
+		####################################
+		### 1. Executing a first example ###
+		####################################
+		
+		### 1.1 Using the 'main.py' as R script launcher
+		### 1.2 Using directly 'classifyXGBoost.R' in command line
+		### 1.3 Details of the example
+		
+	The 'main.py' file is used as a launcher to execute 'classifyXGBoost.R' but
+	it is also possible to launch directly the script.
+	
+		###
+		### 1.1 Using the 'main.py' as R script launcher ###
+		###
+		
+	The two files have to be in the same folder (path specified in the .PY). And simply launch it
+	from the IDE or with a terminal open in the scripts directory.
+	
+	>>> python main.py
+	
+	Line 6, 10, 13 of 'main.py' are the names of the files used by the scripts.
+	
+	+06 'lab' : the name of the .SHP file with composed by point features. The classes id have
+				to be the last data added in the file. The n class don't have to be distributed
+				between [1:n] but tolerate holes or any intergers. But can't take characters.
+				Also the classes don't have to be balanced.
+				
+	+10 'rgb' : the .TIF file composed of x layers used to train (using .SHP) and to classify.
+	
+	+13 'sav' : the .TIF file composed of 1 layer, result of the classification.
+	
+	Once the file names are defined, the 'main.py' calls the 'classifyXGBoost.R' with 'lab',
+	'rgb' and 'sav' as arguments.
+	
+		###
+		### 1.2 Using directly 'classifyXGBoost.R' in command line ###
+		###
+		
+	It also possible to bypass the .PY launcher by calling directly the 'classifyXGBoost.R' script.
+	
+	>>> Rscript classifyXGBoost.R 'input/test/label.shp' 'input/test/rgbx.tif' 'output/sav.tif'
+	
+	The script takes three arguments as inputs : the different paths to the files respectively
+	 like 'lab', 'rgb' and 'sav' of the 'main.py' file.
+	 
+	 	###
+	 	### 1.3 Details of the example ###
+	 	###
+	 	
+	 With the two scripts, there are two folders : 'input' and 'output'. The first one contains the
+	 'lab' and 'rgb' while in the last would appear the result file.
+	 
+	 
+	 
+	 	######################################
+		### 2. How to create proper inputs ###
+		######################################
+		
+		### 2.1 'rgb'
+		### 2.2 'lab'
+		
+	The input are 'rgb' and 'lab'.
+	
+		###
+	 	### 2.1 'rgb' ###
+	 	###
+	 	
+	 'rgb' is a .TIF containing K layers of the same size X,Y. 
+	 
+	 Pristinely, the file containing 10 different spectral values for T different times. So the .TIF
+	 is composed of 10*T layers. (But can be composed of only three, for RGB, or less, while the layers
+	 are still of the same size.)
+	 
+	 	###
+	 	### 2.2 'lab' ###
+	 	###
+	 	
+	 'lab' is a .SHP file containing point feature representing the labeled pixel with a class number.
+	 
+	 The class numbers can be any integer but not a character and don't need to follow each other (but
+	 those of the result may differ due to the reduction of the classes in the .R, compressing the N
+	 classes from 1 to N-1).
+	 The different classes doesn't have to be balanced and can't have a different number of point features
+	 representing them.
+	 
+	 To create such a file, on QGIS 3 :
+	 	# Create the layer
+	 	+ Open the 'rgb', QGIS will show a map composed with the different rasters.
+	 	+ Top menu : 'Layer' -> 'Create Layer' -> 'New Shape File layer'
+	 	+ Then fill the popup to create the 'lab' file :
+	 		- File name : 'anythingUwant' & 
+	 			click on the '...' to specify the path
+	 		- Geometry type : 'Point'
+	 		- In Fields List, select the only field 'id' and delete it with
+	 			the 'Remove Field' button at the bottom.
+	 		- Then in New Field, create the class layer :
+	 			Name : class
+	 			Type : Whole Number
+	 			Add the new class field with 'Add to field List' button just below
+	 			
+	 	#Fill the layer
+	 	+ Top Menu : Toggle Editing
+	 	+ Top Menu : Add Point Feature
+	 	+ Click anywhere you want to add a label point a change its class value with 
+	 		the corresponding integer.
+	 	+ Save the layer by clicking again on 'Toggle Editing'. The layer is saved
+	 		where it was specified during the creation ('File name' & '...')
+	 		
+	 		
+	 		
+	 		
+	 	#######################################
+		### 3. Install the work environment ###
+		#######################################
+		
+		#Ubuntu 
+		### 3.1 Installing Python on Ubuntu
+		### 3.2 Installing R on Ubuntu
+		### 3.3 Installing R libraries on Ubuntu
+		
+	To execute those scripts you have to install two environments : Python and R
+	
+		###
+		### 3.1 Installing Python on Ubuntu ###
+		###
+		https://linuxize.com/post/how-to-install-python-3-7-on-ubuntu-18-04
+		
+		Open a terminal anywhere by typing CTRL + Alt + t
+		
+		>>> sudo apt update
+		>>> sudo apt install software-properties-common
+		>>> sudo add-apt-repository ppa:deadsnakes/ppa
+		>>> sudo apt install python3.7
+		
+		###
+		### 3.2 Installing R on Ubuntu ###
+		###
+		https://www.digitalocean.com/community/tutorials/how-to-install-r-on-ubuntu-18-04-quickstart
+		
+		Open a terminal anywhere by typing CTRL + Alt + t
+		
+		>>> sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys E298A3A825C0D65DFD57CBB651716619E084DAB9
+		>>> sudo add-apt-repository 'deb https://cloud.r-project.org/bin/linux/ubuntu bionic-cran35/'
+		>>> sudo apt update
+		>>> sudo apt install r-base
+		
+		###
+		### 3.3 Installing R libraries on Ubuntu ###
+		###
+		
+		There are some R libraries to install to make 'classifyXGBoost.R' work. I don't have
+		all of them, so when executing it, if an error is raised asking to install a library
+		type the following command just by replacing 'xgboost' by the interesting one.
+		
+		Open a terminal anywhere by typing CTRL + Alt + t, then launch R and use the command
+		to download automatically the libraries.
+		
+		>>> R
+		>>> install.packages("raster")
+		>>> install.packages("xgboost")
+		
+		
+		########################
+		### 4. Useful links ###
+		########################
+		
+	#Easy example to read a classify a .TIF and .SHP file	
+	https://www.gis-blog.com/xgboost-for-landcover-classification-in-r/
+	
+	#More complete example
+	https://zia207.github.io/geospatial-data-science.github.io/exboost.html	
+	
+	
+	#Write a raster
+	https://www.rdocumentation.org/packages/raster/versions/2.9-5/topics/writeRaster
+	
